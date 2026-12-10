@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://diabasma.gr/">
+<title>Διάβασμα · νέα διεύθυνση: diabasma.gr</title>
+<noscript><meta http-equiv="refresh" content="0;url=https://diabasma.gr/"></noscript>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#11131b;color:#eef0f7;text-align:center;padding:24px;box-sizing:border-box}
+  a{color:#b9a7ff;font-weight:700}
+  @media (prefers-color-scheme: light){body{background:#f6f7fb;color:#1a1c26}a{color:#5b3fd6}}
+</style>
+</head>
+<body>
+<main>
+  <p>Το <b>Διάβασμα</b> έχει νέα διεύθυνση.</p>
+  <p><a id="go" href="https://diabasma.gr/">diabasma.gr</a></p>
+</main>
+<script>
+/* Η παλιά διεύθυνση του Διαβάσματος. Στέλνει τον μαθητή στο diabasma.gr, στην ίδια οθόνη που ζήτησε (ό,τι ήταν μετά το «#»),
+   και παίρνει μαζί την πρόοδό του: η πρόοδος μένει στον browser και ανήκει στη διεύθυνση όπου γράφτηκε, άρα μόνο αυτή η σελίδα
+   μπορεί να τη διαβάσει. Τη βάζει μέσα στη νέα διεύθυνση, μετά το «#»: έτσι δεν φτάνει σε κανέναν server.
+   Τη στέλνει κάθε φορά· η νέα σελίδα την κρατά μόνο την πρώτη. */
+(async function(){
+  var NEW = "https://diabasma.gr/", LIGHT = ["diab-theme", "diab-tour", "diab-textnote", "diab-christmas", "diab-stale"];
+  var to = location.hash.replace(/^#/, "");
+  var plain = NEW + (to ? "#" + to : "");
+  var leave = function(url){ document.getElementById("go").href = url; location.replace(url); };
+  var items = {}, real = 0;
+  try {
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if(/^diab-[a-z0-9-]+$/.test(k)){ items[k] = localStorage.getItem(k); if(LIGHT.indexOf(k) < 0) real++; }
+    }
+  } catch(e){ return leave(plain); }
+  if(!real) return leave(plain);
+  try {
+    var bytes = new TextEncoder().encode(JSON.stringify({ v:1, items:items })), kind = "j";
+    if(window.CompressionStream && window.DecompressionStream){
+      try { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); kind = "z"; } catch(e){}
+    }
+    var bin = "";
+    for(var j = 0; j < bytes.length; j += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(j, j + 8192));
+    var data = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if(data.length > 1500000) return leave(plain);
+    leave(NEW + "#moved/" + kind + data + "/" + to);
+  } catch(e){ leave(plain); }
+})();
+</script>
+</body>
+</html>
